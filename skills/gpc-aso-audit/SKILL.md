@@ -16,6 +16,20 @@ Google Play indexes **title + short description + full description** for search.
 - Metadata exists locally in fastlane format at `fastlane/metadata/android/` (or a user-specified path).
 - If metadata was pulled via `fastlane supply init`, it is already in the correct format.
 - If metadata was manually created, verify it follows the fastlane directory structure.
+- A Google Play service account JSON key is required to pull or push metadata. Ask the user for the key path if not already known.
+
+## Pulling Metadata
+
+If metadata does not exist locally, pull it from Google Play before auditing:
+
+```bash
+fastlane supply init \
+  --json_key "PATH_TO_KEY.json" \
+  --package_name "com.example.app" \
+  --metadata_path fastlane/metadata/android
+```
+
+**Gotcha:** The target directory must NOT already exist or `fastlane supply init` will skip the download with a warning "Metadata already exists at path". If the directory exists but is empty or stale, remove it first (`rm -rf fastlane/metadata/android`) and re-run.
 
 ## Before You Start
 
@@ -160,7 +174,22 @@ Compare metadata across all available locales:
 - Flag locales where text is identical to the default (likely not translated)
 - For title and short_description, also check for identical content
 
-**c) Changelog coverage:**
+**c) Regional pair differentiation:**
+- Compare regional variants that should have different vocabulary:
+  - pt-BR vs pt-PT (Brazilian vs European Portuguese)
+  - es-ES vs es-US/es-419 (Castilian vs LATAM Spanish)
+  - zh-CN vs zh-TW (Simplified vs Traditional Chinese)
+  - en-US vs en-GB (American vs British English)
+- Flag pairs where full_description is identical, as these represent missed localization opportunities
+- Regional variants should differ in vocabulary and phrasing, not just be copies
+
+```
+Severity: WARNING
+Example:  pt-BR and pt-PT full_description are identical - should use regional vocabulary
+Example:  es-ES and es-US have the same content - adapt for LATAM vs Castilian markets
+```
+
+**d) Changelog coverage:**
 - Find the latest changelog version_code
 - Check which locales have it and which don't
 
@@ -251,6 +280,28 @@ Present results as a single audit report.
 5. [Keyword gap opportunities]
 ```
 
+## Pushing Changes to Google Play
+
+After making fixes to metadata files, **always ask the user before pushing** to Google Play. Never push without explicit confirmation.
+
+When the user confirms, push with:
+
+```bash
+fastlane supply \
+  --json_key "PATH_TO_KEY.json" \
+  --package_name "com.example.app" \
+  --metadata_path fastlane/metadata/android \
+  --skip_upload_apk true \
+  --skip_upload_aab true \
+  --skip_upload_images true \
+  --skip_upload_screenshots true \
+  --skip_upload_changelogs true
+```
+
+Remove `--skip_upload_images` and `--skip_upload_screenshots` if the user also wants to push visual assets.
+
+**Important:** Fastlane metadata is typically NOT version-controlled in git. It is synced state managed via `fastlane supply`. Do not commit metadata files to git or modify `.gitignore` to track them unless the user explicitly asks.
+
 ## Notes
 
 - All checks are offline against local files. No Google Play API access needed.
@@ -260,6 +311,6 @@ Present results as a single audit report.
 - After making changes, re-run the audit to verify fixes.
 - For competitor gap analysis, provide Play Store URLs or package names.
 - **CJK utilization thresholds:** CJK characters (Chinese, Japanese, Korean) carry more semantic weight per character than Latin scripts. A 2,500-char CJK description is roughly equivalent to a 3,500+ Latin description. Adjust the 2,000-char minimum to 1,500 for CJK locales, but still flag anything under that.
-- **Character counting:** Google Play counts accented characters (á, ã, ç, etc.) differently than `wc -m`. For accented-heavy languages (pt-BR, fr-FR, de-DE, es), keep ~100 chars below the limit to avoid upload rejections.
+- **Character counting:** Google Play counts accented characters (á, ã, ç, etc.) differently than `wc -m`. For accented-heavy languages (pt-BR, fr-FR, de-DE, es), keep ~100 chars below the limit to avoid upload rejections. Also note that `wc -m < file` includes the trailing newline character, so subtract 1 from the count for accurate measurement, or use `echo -n "$(cat file)" | wc -m` instead.
 - **Metadata path conflict:** The default `fastlane supply init` output path (`./metadata/`) may conflict with Apple's asc metadata directory. Always specify `--metadata_path fastlane/metadata/android` explicitly.
 - **Play Store page scraping:** The Google Play web listing is JavaScript-rendered. WebFetch alone cannot extract metadata. Use Playwright (browser_navigate + browser_snapshot) to scrape competitor listings for gap analysis.
