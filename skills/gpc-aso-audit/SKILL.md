@@ -102,13 +102,20 @@ Example:  "fitness" appears 12 times in description (3.2%) - potential keyword s
 Example:  "tracker" from title not found in description - missed ranking opportunity
 ```
 
-### 5. Title Keyword Coverage
+### 5. Title Keyword Coverage & Cross-Field Relevance
 
-Check that the primary keyword from the title appears in both short_description and full_description. Google uses cross-field relevance.
+Check that the primary keywords from the title appear in both short_description and full_description. Google uses cross-field relevance.
+
+**Also check problem/solution keyword coverage across title + short_description combined:**
+- Identify the "problem" keyword (e.g., "alcohol", "smoking", "anxiety") and "solution" keyword (e.g., "sobriety", "quit", "calm")
+- Both concepts should appear in at least 2 of the 3 indexed fields (title, short_description, full_description)
+- If the title covers one concept, the short_description should cover the other (users search with both problem-language and solution-language)
+- Repeat this check for EVERY locale, not just the default
 
 ```
 Severity: WARNING
 Example:  Primary keyword "meditation" from title not found in short_description
+Example:  "alcohol" (problem keyword) missing from short_description in ja-JP - users searching the problem term won't match
 ```
 
 ### 6. First-Paragraph Optimization
@@ -252,3 +259,7 @@ Present results as a single audit report.
 - Run this after pulling metadata with `fastlane supply init` or after manual edits.
 - After making changes, re-run the audit to verify fixes.
 - For competitor gap analysis, provide Play Store URLs or package names.
+- **CJK utilization thresholds:** CJK characters (Chinese, Japanese, Korean) carry more semantic weight per character than Latin scripts. A 2,500-char CJK description is roughly equivalent to a 3,500+ Latin description. Adjust the 2,000-char minimum to 1,500 for CJK locales, but still flag anything under that.
+- **Character counting:** Google Play counts accented characters (á, ã, ç, etc.) differently than `wc -m`. For accented-heavy languages (pt-BR, fr-FR, de-DE, es), keep ~100 chars below the limit to avoid upload rejections.
+- **Metadata path conflict:** The default `fastlane supply init` output path (`./metadata/`) may conflict with Apple's asc metadata directory. Always specify `--metadata_path fastlane/metadata/android` explicitly.
+- **Play Store page scraping:** The Google Play web listing is JavaScript-rendered. WebFetch alone cannot extract metadata. Use Playwright (browser_navigate + browser_snapshot) to scrape competitor listings for gap analysis.

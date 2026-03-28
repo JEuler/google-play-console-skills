@@ -25,8 +25,9 @@ Rules enforced by the gpc-aso-audit skill. Each rule links to the check that tes
 - **80-character limit.**
 - **Second strongest indexing field** after title.
 - **Include 2-3 secondary keywords** naturally.
-- **Call to action works well** — "Track your workouts, plan meals, and reach your fitness goals."
-- **Every word counts** — no filler, no repetition of title keywords (they're already indexed).
+- **Cover both problem and solution keywords** -- e.g., for a sobriety app, include both "sobriety" (solution) AND "alcohol" (problem) terms. Users search using both problem-language and solution-language.
+- **Call to action works well** -- "Track your workouts, plan meals, and reach your fitness goals."
+- **Every word counts** -- no filler. Repeating title keywords is acceptable on Google Play (unlike Apple) since cross-field presence reinforces relevance.
 
 ## Full Description Rules
 
@@ -51,6 +52,8 @@ Rules enforced by the gpc-aso-audit skill. Each rule links to the check that tes
 | Short description | 80 |
 | Full description | 4,000 |
 | Changelogs (What's New) | 500 |
+
+**IMPORTANT: Character counting gotcha.** Google Play counts characters differently from Unix `wc -m`. Accented characters (á, ã, ç, é, ô, ü, etc.) may count as more than 1 character internally. For accented-heavy languages (pt-BR, fr-FR, de-DE, es-ES), keep descriptions under ~3,900 by `wc -m` to leave a safety buffer. CJK and English are less affected.
 
 ## Localization Rules
 
